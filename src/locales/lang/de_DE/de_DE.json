@@ -524,6 +524,7 @@
     "alarms": "Alarme",
     "correction_hint": "1 E senkt die Glukose um diesen Wert",
     "carb_hint": "1 E deckt diese Menge Kohlenhydrate",
+    "factor_by_time": "Ändert sich über den Tag: {{low}} bis {{high}} {{unit}}. Die Stunden stellst du in der App ein.",
     "last_saved": "Zuletzt gespeichert: {{when}}",
     "unsaved": "Ungespeicherte Änderungen",
     "reset": "Zurücksetzen",

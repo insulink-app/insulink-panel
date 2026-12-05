@@ -2,7 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { CardHeading } from "@/components/card-heading";
 import { Stepper } from "@/components/stepper";
+import { CARB_KEYS, CORRECTION_KEYS, type FactorKeys, factorAt, flatEntries, isFlat, resolveSchedule } from "@/lib/factor-schedule";
 import { formatNumber } from "@/lib/format";
+import { BasalStepChart } from "./basal/basal-step-chart";
 import { SettingRow } from "./setting-row";
 import type { SettingsFormApi } from "./use-settings-form";
 
@@ -11,10 +13,50 @@ const EXAMPLE_GLUCOSE = 220;
 
 function factors(api: SettingsFormApi) {
   return {
-    correction: api.number("bolus_correction_factor", 35),
-    carbs: api.number("bolus_carb_factor", 15),
+    correction: factorAt(api.form, CORRECTION_KEYS, 35),
+    carbs: factorAt(api.form, CARB_KEYS, 15),
     target: Math.round((api.number("glucose_target_low", 70) + api.number("glucose_target_high", 180)) / 2),
   };
+}
+
+interface FactorSpec {
+  keys: FactorKeys;
+  fallback: number;
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  unit: string;
+}
+
+/**
+ * One bolus factor. The app keeps it as a time-of-day schedule; while that is
+ * one value all day it is edited here like before (both stored keys move
+ * together), and once it changes over the day it is shown read-only, because
+ * the hourly editor lives in the app.
+ */
+function FactorRow({ api, spec }: { api: SettingsFormApi; spec: FactorSpec }) {
+  const { t } = useTranslation();
+  const schedule = resolveSchedule(api.form, spec.keys, spec.fallback);
+  if (!isFlat(schedule)) {
+    return (
+      <SettingRow label={spec.label} hint={t("settings.factor_by_time", { low: Math.min(...schedule), high: Math.max(...schedule), unit: spec.unit })}>
+        <div className="w-40">
+          <BasalStepChart rates={schedule} height={40} max={spec.max} />
+        </div>
+      </SettingRow>
+    );
+  }
+  const setAllDay = (next: number) => {
+    for (const [key, value] of Object.entries(flatEntries(spec.keys, next))) {
+      api.set(key, value);
+    }
+  };
+  return (
+    <SettingRow label={spec.label} hint={spec.hint}>
+      <Stepper value={schedule[0]} onChange={setAllDay} step={1} min={spec.min} max={spec.max} unit={spec.unit} label={spec.label} />
+    </SettingRow>
+  );
 }
 
 /**
@@ -25,31 +67,16 @@ function factors(api: SettingsFormApi) {
  */
 export function BolusForm({ api }: { api: SettingsFormApi }) {
   const { t } = useTranslation();
-  const values = factors(api);
   return (
     <>
-      <SettingRow label={t("settings.correction_factor")} hint={t("settings.correction_hint")}>
-        <Stepper
-          value={values.correction}
-          onChange={(next) => api.set("bolus_correction_factor", next)}
-          step={1}
-          min={10}
-          max={100}
-          unit="mg/dL"
-          label={t("settings.correction_factor")}
-        />
-      </SettingRow>
-      <SettingRow label={t("settings.carb_factor")} hint={t("settings.carb_hint")}>
-        <Stepper
-          value={values.carbs}
-          onChange={(next) => api.set("bolus_carb_factor", next)}
-          step={1}
-          min={5}
-          max={30}
-          unit={t("settings.units.g")}
-          label={t("settings.carb_factor")}
-        />
-      </SettingRow>
+      <FactorRow
+        api={api}
+        spec={{ keys: CORRECTION_KEYS, fallback: 35, label: t("settings.correction_factor"), hint: t("settings.correction_hint"), min: 10, max: 100, unit: "mg/dL" }}
+      />
+      <FactorRow
+        api={api}
+        spec={{ keys: CARB_KEYS, fallback: 15, label: t("settings.carb_factor"), hint: t("settings.carb_hint"), min: 5, max: 30, unit: t("settings.units.g") }}
+      />
     </>
   );
 }

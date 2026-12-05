@@ -33,16 +33,24 @@ interface FactorSpec {
  * One bolus factor. The app keeps it as a time-of-day schedule; while that is
  * one value all day it is edited here like before (both stored keys move
  * together), and once it changes over the day it is shown read-only, because
- * the hourly editor lives in the app.
+ * the hourly editor lives in the app. The value in force now leads, with the
+ * current hour marked on the day's curve, because that is the number a bolus
+ * would be calculated with.
  */
 function FactorRow({ api, spec }: { api: SettingsFormApi; spec: FactorSpec }) {
   const { t } = useTranslation();
   const schedule = resolveSchedule(api.form, spec.keys, spec.fallback);
+  const nowHour = new Date().getHours();
   if (!isFlat(schedule)) {
     return (
       <SettingRow label={spec.label} hint={t("settings.factor_by_time", { low: Math.min(...schedule), high: Math.max(...schedule), unit: spec.unit })}>
-        <div className="w-40">
-          <BasalStepChart rates={schedule} height={40} max={spec.max} />
+        <div className="flex w-44 flex-col items-end gap-1">
+          <b className="text-[15px] font-bold tabular-nums">
+            {t("settings.factor_now", { value: schedule[nowHour], unit: spec.unit })}
+          </b>
+          <div className="w-full">
+            <BasalStepChart rates={schedule} height={36} max={spec.max} selectedHour={nowHour} />
+          </div>
         </div>
       </SettingRow>
     );

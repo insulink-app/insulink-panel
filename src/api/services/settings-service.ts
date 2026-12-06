@@ -29,6 +29,7 @@ export interface UserSettings {
   sensor_expiry_alert?: boolean;
   sensor_halftime_alert?: boolean;
   training_detected_alert?: boolean;
+  sleep_summary_alert?: boolean;
   predictive_advisory_alert?: boolean;
   alarm_sound?: boolean;
   silent_mode?: boolean;
@@ -82,6 +83,7 @@ const BOOLEAN_KEYS = [
   "sensor_expiry_alert",
   "sensor_halftime_alert",
   "training_detected_alert",
+  "sleep_summary_alert",
   "predictive_advisory_alert",
   "alarm_sound",
   "silent_mode",

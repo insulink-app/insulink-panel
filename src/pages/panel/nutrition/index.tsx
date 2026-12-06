@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import nutritionService from "@/api/services/nutrition-service";
 import settingsService from "@/api/services/settings-service";
+import { CARB_KEYS, factorAt } from "@/lib/factor-schedule";
 import { DEFAULT_TARGET_HIGH, DEFAULT_TARGET_LOW } from "@/lib/glucose";
 import { ProductDialog } from "./product-dialog";
 import { ProductsView } from "./products-view";
@@ -48,7 +49,7 @@ export default function NutritionPage() {
       <ProductsView
         products={productList}
         meals={meals.data?.meals ?? []}
-        carbFactor={settings?.bolus_carb_factor ?? 15}
+        carbFactor={factorAt(settings ?? {}, CARB_KEYS, 15)}
       />
     ),
   };

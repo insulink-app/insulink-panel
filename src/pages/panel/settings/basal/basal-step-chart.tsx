@@ -7,7 +7,7 @@ const MIN_TOP = 0.5;
 const HOUR_LABELS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 /**
- * The 24 hourly rates as one continuous step line over a light fill. With
+ * The 24 hourly values (basal rates, or a bolus factor's schedule) as one continuous step line over a light fill. With
  * `onSelectHour` each hour is a button and the selected one is highlighted.
  */
 export function BasalStepChart({
@@ -15,14 +15,17 @@ export function BasalStepChart({
   height,
   selectedHour,
   onSelectHour,
+  max = BASAL_MAX_RATE,
 }: {
   rates: number[];
   height: number;
+  /** The highest value the chart may scale to; the basal rate limit unless the chart shows something else. */
+  max?: number;
   selectedHour?: number;
   onSelectHour?: (hour: number) => void;
 }) {
   const { t } = useTranslation();
-  const top = Math.min(Math.max(...rates, MIN_TOP) * 1.15, BASAL_MAX_RATE);
+  const top = Math.min(Math.max(...rates, MIN_TOP) * 1.15, max);
   const level = (rate: number) => 100 - (rate / top) * 100;
   const line = rates.map((rate, hour) => `${hour === 0 ? "M" : "V"}${level(rate)} H${hour + 1}`).join(" ").replace(/^M/, "M0,");
   const interactive = onSelectHour !== undefined;

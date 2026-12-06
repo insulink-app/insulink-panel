@@ -524,6 +524,8 @@
     "alarms": "Alarms",
     "correction_hint": "1 U lowers glucose by this much",
     "carb_hint": "1 U covers this many carbs",
+    "factor_by_time": "Changes over the day: {{low}} to {{high}} {{unit}}. Edit the hours in the app.",
+    "factor_now": "Now {{value}} {{unit}}",
     "last_saved": "Last saved: {{when}}",
     "unsaved": "Unsaved changes",
     "reset": "Reset",

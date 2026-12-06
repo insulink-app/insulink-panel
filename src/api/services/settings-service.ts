@@ -17,6 +17,10 @@ export interface UserSettings {
   glucose_high?: number;
   bolus_correction_factor?: number;
   bolus_carb_factor?: number;
+  // Time-of-day schedules of the two factors: JSON *strings* of 24 integers
+  // (`@/lib/factor-schedule`). The single keys above carry the daily average.
+  bolus_correction_schedule?: string;
+  bolus_carb_schedule?: string;
   // A JSON *string* (the app stores the raw secure-storage blob here) — see
   // `@/lib/basal`. Keep it stringified or the app's pull() writes "[object …]".
   basal_profiles?: string;

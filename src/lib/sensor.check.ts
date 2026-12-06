@@ -124,3 +124,24 @@ console.log("sensor check ok");
 
 console.log("sensor.check.ts: discard assertions passed");
 
+
+// Held at once: a new sensor started while the old one still reported keeps
+// the old one running; only its expiry ends it, not the new sensor's start.
+{
+  const oldStart = now - 8 * DAY;
+  const held: SensorHistoryEntry = {
+    id: "held",
+    data: JSON.stringify({
+      resolved_key: "held",
+      sensor_start: oldStart,
+      latest: { secs: (8 * DAY - HOUR) / 1000 },
+    }),
+    registered_at: oldStart,
+    expires_at: oldStart + G7_SESSION,
+  };
+  const successor = g7(now - DAY, 0);
+  assert.equal(sensorActive(held, [held, successor]), true);
+  assert.equal(sensorEndedAt(held, [held, successor]), null);
+}
+
+console.log("sensor.check.ts: overlap assertions passed");

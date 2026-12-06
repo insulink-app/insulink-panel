@@ -13,6 +13,8 @@ interface SensorBlob {
   resolved_key?: string;
   // The four-digit code on a Dexcom G7 applicator; absent for a Libre 3.
   pairing_code?: string;
+  // The newest reading the app synced; `secs` counts from `sensor_start`.
+  latest?: { secs?: number };
 }
 
 export function sensorBlob(sensor: SensorHistoryEntry): SensorBlob {
@@ -68,15 +70,42 @@ export function uniqueSensors(
   }));
 }
 
-/** The starts of every sensor that began after this one. */
+/**
+ * When the sensor last reported a reading, over all of its registrations:
+ * `sensor_start` plus the newest reading's `secs`. Falls back to its start.
+ */
+function lastReport(
+  sensor: SensorHistoryEntry,
+  allSensors: SensorHistoryEntry[],
+): number {
+  const key = sensorBlob(sensor).resolved_key ?? sensor.id;
+  const reports = allSensors
+    .filter((other) => (sensorBlob(other).resolved_key ?? other.id) === key)
+    .map((other) => {
+      const blob = sensorBlob(other);
+      const secs = blob.latest?.secs;
+      return blob.sensor_start !== undefined && typeof secs === "number"
+        ? blob.sensor_start + secs * 1000
+        : Number.NEGATIVE_INFINITY;
+    });
+  return Math.max(sensorStart(sensor), ...reports);
+}
+
+/**
+ * The starts of every sensor that began after this one AND after its last
+ * report. Several sensors can be held at once (a new one warming up while the
+ * old one still runs), so one started while this one still reported did not
+ * replace it. Same rule as the app's `DeviceHistory`.
+ */
 function successorStarts(
   sensor: SensorHistoryEntry,
   allSensors: SensorHistoryEntry[],
 ): number[] {
   const start = sensorStart(sensor);
+  const reported = lastReport(sensor, allSensors);
   return uniqueSensors(allSensors)
     .map(sensorStart)
-    .filter((otherStart) => otherStart > start);
+    .filter((otherStart) => otherStart > start && otherStart > reported);
 }
 
 /**

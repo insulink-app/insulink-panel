@@ -60,6 +60,10 @@ export const EXPORT_DATASETS = {
   exercises: dataset(() =>
     sportService.exercises().then((res) => res.exercises ?? []),
   ),
+  locations: dataset(
+    () => sportService.locations().then((res) => res.locations ?? []),
+    (row) => row.time,
+  ),
   measurements: dataset(
     () => sportService.measurements().then((res) => res.entries ?? []),
     (row) => row.time,

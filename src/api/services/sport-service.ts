@@ -94,6 +94,13 @@ export interface Training {
   track?: { lat: number; lng: number; t: number }[];
 }
 
+// One fix of the app's background GPS log, the keys it uploads them with.
+export interface LocationFix {
+  lat: number;
+  lng: number;
+  time: number; // epoch ms
+}
+
 // Typed value+time entry. WEIGHT=kg, STEPS=count, DISTANCE=km, CALORIES=kcal.
 export type MeasurementType = "WEIGHT" | "STEPS" | "DISTANCE" | "CALORIES";
 
@@ -121,6 +128,11 @@ const routines = () =>
 const trainings = () =>
   client.get<{ success: boolean; trainings?: Training[] }>({
     url: "/sport/trainings/find/",
+  });
+
+const locations = () =>
+  client.get<{ success: boolean; locations?: LocationFix[] }>({
+    url: "/location/find/",
   });
 
 const measurements = () =>
@@ -183,6 +195,7 @@ export default {
   workouts,
   routines,
   trainings,
+  locations,
   measurements,
   activeWorkout,
   syncActiveWorkout,

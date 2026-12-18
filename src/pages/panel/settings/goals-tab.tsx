@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { Card } from "@/components/ui/card";
 import { CardHeading } from "@/components/card-heading";
 import { Stepper } from "@/components/stepper";
-import nutritionService from "@/api/services/nutrition-service";
+import nutritionService, { type Meal, type MealEntry } from "@/api/services/nutrition-service";
 import sportService, { type MeasurementType } from "@/api/services/sport-service";
 import { formatNumber } from "@/lib/format";
 import { sumToday } from "../overview/today";
@@ -33,6 +33,7 @@ const NUTRITION_GOALS: Goal[] = [
   { key: "nutrition.water_goal_ml", labelKey: "settings.water_goal", fallback: 2000, step: 100, unitKey: "settings.units.ml" },
   { key: "nutrition.carbs_goal_g", labelKey: "settings.carbs_goal", fallback: 250, step: 10, unitKey: "settings.units.g" },
   { key: "nutrition.protein_goal_g", labelKey: "settings.protein_goal", fallback: 100, step: 5, unitKey: "settings.units.g" },
+  { key: "nutrition.kcal_goal", labelKey: "settings.kcal_goal", fallback: 2000, step: 100, unitKey: "settings.units.kcal" },
 ];
 
 function GoalRows({ api, goals }: { api: SettingsFormApi; goals: Goal[] }) {
@@ -116,7 +117,16 @@ export function SportToday({ api }: { api: SettingsFormApi }) {
   );
 }
 
-/** Today's water, carbs and protein against the goals. */
+/** Today's total of one per-portion nutrient over [meals]. */
+function sumTodayEntries(meals: Meal[], pick: (entry: MealEntry) => number | undefined) {
+  return sumToday(
+    meals,
+    (meal) => meal.time,
+    (meal) => (meal.entries ?? []).reduce((sum, entry) => sum + (pick(entry) ?? 0), 0),
+  );
+}
+
+/** Today's water, carbs, protein and kcal against the goals. */
 export function NutritionToday({ api }: { api: SettingsFormApi }) {
   const { t } = useTranslation();
   const meals = useQuery({ queryKey: ["meals"], queryFn: nutritionService.meals }).data?.meals ?? [];
@@ -140,14 +150,17 @@ export function NutritionToday({ api }: { api: SettingsFormApi }) {
       />
       <Progress
         label={t("settings.protein_goal")}
-        value={sumToday(
-          meals,
-          (meal) => meal.time,
-          (meal) => (meal.entries ?? []).reduce((sum, entry) => sum + (entry.protein ?? 0), 0),
-        )}
+        value={sumTodayEntries(meals, (entry) => entry.protein)}
         goal={api.number("nutrition.protein_goal_g", 100)}
         unit={grams}
         color="var(--teal)"
+      />
+      <Progress
+        label={t("settings.kcal_goal")}
+        value={sumTodayEntries(meals, (entry) => entry.kcal)}
+        goal={api.number("nutrition.kcal_goal", 2000)}
+        unit={t("settings.units.kcal")}
+        color="var(--brand)"
       />
     </TodayCard>
   );

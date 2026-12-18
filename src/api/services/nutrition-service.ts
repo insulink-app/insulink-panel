@@ -18,6 +18,7 @@ export interface MealEntry {
   amount: number;
   carbs: number;
   protein?: number;
+  kcal?: number;
   serving?: number; // the product's serving size in `unit`, if it declares one
   photo_id?: string; // the stored photo a photo-estimated food came from
 }

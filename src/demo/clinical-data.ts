@@ -131,6 +131,6 @@ export function demoSettings(): string {
     prediction_band: true, prediction_horizon: 30, "sport.height_cm": 180, "sport.stride_cm": 75,
     "sport.steps_goal": 10000, "sport.distance_goal_m": 7000, "sport.calories_goal": 600,
     "sport.weight_goal_kg": 75, "nutrition.water_goal_ml": 2500, "nutrition.carbs_goal_g": 200,
-    "nutrition.protein_goal_g": 120,
+    "nutrition.protein_goal_g": 120, "nutrition.kcal_goal": 2200,
   });
 }

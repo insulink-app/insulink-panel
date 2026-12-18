@@ -49,6 +49,7 @@ export interface UserSettings {
   "nutrition.water_goal_ml"?: number;
   "nutrition.carbs_goal_g"?: number;
   "nutrition.protein_goal_g"?: number;
+  "nutrition.kcal_goal"?: number;
   [key: string]: unknown;
 }
 
@@ -73,6 +74,7 @@ const NUMERIC_KEYS = [
   "nutrition.water_goal_ml",
   "nutrition.carbs_goal_g",
   "nutrition.protein_goal_g",
+  "nutrition.kcal_goal",
 ] as const;
 
 // Stored as strings too ("true"), so `settings.prediction_enabled === true` is

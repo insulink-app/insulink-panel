@@ -520,6 +520,7 @@
     "water_goal": "Water",
     "carbs_goal": "Carbs",
     "protein_goal": "Protein",
+    "kcal_goal": "Calories",
     "target_range": "Target range",
     "alarms": "Alarms",
     "correction_hint": "1 U lowers glucose by this much",

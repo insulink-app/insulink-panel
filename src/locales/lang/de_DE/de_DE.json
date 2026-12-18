@@ -520,6 +520,7 @@
     "water_goal": "Wasser",
     "carbs_goal": "Kohlenhydrate",
     "protein_goal": "Protein",
+    "kcal_goal": "Kalorien",
     "target_range": "Zielbereich",
     "alarms": "Alarme",
     "correction_hint": "1 E senkt die Glukose um diesen Wert",

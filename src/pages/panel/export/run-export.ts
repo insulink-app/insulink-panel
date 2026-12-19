@@ -8,7 +8,8 @@ import type { ExportRange } from "@/lib/export-range";
 import type { GlucoseEntry } from "@/api/services/glucose-service";
 import type { Meal } from "@/api/services/nutrition-service";
 
-export const FORMAT_IDS = ["clarity", "csv", "json"] as const;
+/** In the order the page offers them: the complete dump first, as its default. */
+export const FORMAT_IDS = ["json", "csv", "clarity"] as const;
 export type FormatId = (typeof FORMAT_IDS)[number];
 
 /** Clarity's fixed layout: glucose, and carbs and bolus from the meals. */

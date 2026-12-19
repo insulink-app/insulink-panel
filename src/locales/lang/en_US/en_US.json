@@ -873,6 +873,7 @@
     "data_inventory": "Inventory",
     "data_settings": "Settings",
     "data_settings_history": "Settings changes",
+    "data_ai_decisions": "AI judgements",
     "csv_zip": "Bundled into a single ZIP, one file per collection.",
     "empty": "Nothing to export, the selected data is empty.",
     "range": "Time range",

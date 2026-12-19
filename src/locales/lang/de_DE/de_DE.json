@@ -873,6 +873,7 @@
     "data_inventory": "Vorrat",
     "data_settings": "Einstellungen",
     "data_settings_history": "Einstellungsänderungen",
+    "data_ai_decisions": "KI-Entscheidungen",
     "csv_zip": "Wird als eine ZIP-Datei gebündelt, eine Datei pro Bereich.",
     "empty": "Nichts zu exportieren, die gewählten Daten sind leer.",
     "range": "Zeitraum",

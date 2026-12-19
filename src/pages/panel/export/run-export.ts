@@ -8,7 +8,6 @@ import type { ExportRange } from "@/lib/export-range";
 import type { GlucoseEntry } from "@/api/services/glucose-service";
 import type { Meal } from "@/api/services/nutrition-service";
 
-/** In the order the page offers them: the complete dump first, as its default. */
 export const FORMAT_IDS = ["json", "csv", "clarity"] as const;
 export type FormatId = (typeof FORMAT_IDS)[number];
 
@@ -21,13 +20,16 @@ const stamp = () => format(new Date(), "yyyy-MM-dd");
 // failure: it needs its own message rather than "export failed".
 export class NothingToExport extends Error {}
 
-export async function runExport(formatId: FormatId, ids: DatasetId[], range: ExportRange) {
+/** Called as each area arrives, so the page can show how far the export is. */
+export type ExportProgress = (done: number, total: number) => void;
+
+export async function runExport(formatId: FormatId, ids: DatasetId[], range: ExportRange, onProgress?: ExportProgress) {
   if (formatId === "clarity") {
-    await exportClarity(range);
+    await exportClarity(range, onProgress);
   } else if (formatId === "json") {
-    await exportJson(ids, range);
+    await exportJson(ids, range, onProgress);
   } else {
-    await exportCsv(ids, range);
+    await exportCsv(ids, range, onProgress);
   }
 }
 
@@ -40,9 +42,16 @@ function suffix(range: ExportRange) {
   return `${range.from ?? "start"}_${range.to ?? stamp()}`;
 }
 
-async function collect(ids: DatasetId[], range: ExportRange) {
+async function collect(ids: DatasetId[], range: ExportRange, onProgress?: ExportProgress) {
+  let done = 0;
+  onProgress?.(done, ids.length);
   const collections = await Promise.all(
-    ids.map((id) => fetchDataset(id, range)),
+    ids.map(async (id) => {
+      const rows = await fetchDataset(id, range);
+      done += 1;
+      onProgress?.(done, ids.length);
+      return rows;
+    }),
   );
   return ids.map((id, position) => ({
     id,
@@ -50,11 +59,10 @@ async function collect(ids: DatasetId[], range: ExportRange) {
   }));
 }
 
-async function exportClarity(range: ExportRange) {
-  const [entries, meals] = await Promise.all([
-    fetchDataset("glucose", range) as Promise<GlucoseEntry[]>,
-    fetchDataset("meals", range) as Promise<Meal[]>,
-  ]);
+async function exportClarity(range: ExportRange, onProgress?: ExportProgress) {
+  const [glucose, logged] = await collect(CLARITY_IDS, range, onProgress);
+  const entries = glucose.rows as unknown as GlucoseEntry[];
+  const meals = logged.rows as unknown as Meal[];
   // A header-only file is not an export the user can do anything with.
   if (entries.length === 0 && meals.length === 0) {
     throw new NothingToExport();
@@ -62,8 +70,8 @@ async function exportClarity(range: ExportRange) {
   downloadCsv(`insulink-clarity-${suffix(range)}.csv`, clarityCsv(entries, meals));
 }
 
-async function exportJson(ids: DatasetId[], range: ExportRange) {
-  const collected = await collect(ids, range);
+async function exportJson(ids: DatasetId[], range: ExportRange, onProgress?: ExportProgress) {
+  const collected = await collect(ids, range, onProgress);
   if (collected.every((entry) => entry.rows.length === 0)) {
     throw new NothingToExport();
   }
@@ -77,9 +85,9 @@ async function exportJson(ids: DatasetId[], range: ExportRange) {
 // One file per collection — a CSV holds a single table, so a combined dump would
 // have to invent a shape no importer reads. A single pick downloads bare; several
 // get bundled, so the browser sees one download instead of N.
-async function exportCsv(ids: DatasetId[], range: ExportRange) {
+async function exportCsv(ids: DatasetId[], range: ExportRange, onProgress?: ExportProgress) {
   // An empty collection would become a header-less, contentless file.
-  const files = (await collect(ids, range)).filter(
+  const files = (await collect(ids, range, onProgress)).filter(
     (entry) => entry.rows.length > 0,
   );
 

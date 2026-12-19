@@ -868,6 +868,7 @@
     "data_events": "Ereignisse",
     "data_pumps": "Pods",
     "data_pump_deliveries": "Insulinabgaben",
+    "data_pump_basal": "Basalabgaben",
     "data_pump_contacts": "Pod-Kontakte",
     "data_hba1c": "HbA1c",
     "data_inventory": "Vorrat",

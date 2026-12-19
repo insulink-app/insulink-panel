@@ -94,6 +94,10 @@ export const EXPORT_DATASETS = {
     () => pumpService.deliveries().then((res) => res.deliveries ?? []),
     (row) => row.at,
   ),
+  pump_basal: dataset(
+    () => pumpService.basal().then((res) => res.deliveries ?? []),
+    (row) => row.at,
+  ),
   pump_contacts: dataset(
     () =>
       pumpService

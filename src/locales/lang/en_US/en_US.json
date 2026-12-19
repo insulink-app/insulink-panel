@@ -868,6 +868,7 @@
     "data_events": "Events",
     "data_pumps": "Pods",
     "data_pump_deliveries": "Insulin deliveries",
+    "data_pump_basal": "Basal deliveries",
     "data_pump_contacts": "Pod contacts",
     "data_hba1c": "HbA1c",
     "data_inventory": "Inventory",

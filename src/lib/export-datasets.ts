@@ -12,6 +12,7 @@ import eventService from "@/api/services/event-service";
 import pumpService from "@/api/services/pump-service";
 import inventoryService from "@/api/services/inventory-service";
 import settingsService from "@/api/services/settings-service";
+import aiService from "@/api/services/ai-service";
 
 interface Dataset {
   fetch: () => Promise<object[]>;
@@ -121,6 +122,10 @@ export const EXPORT_DATASETS = {
   settings_history: dataset(
     () => settingsService.history().then((res) => res.changes ?? []),
     (row) => row.time,
+  ),
+  ai_decisions: dataset(
+    () => aiService.decisions(),
+    (row) => row.at,
   ),
 } satisfies Record<string, Dataset>;
 

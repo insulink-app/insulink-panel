@@ -52,6 +52,20 @@ const deliveries = () =>
     url: "/insulin/delivery/find/",
   });
 
+// /insulin/basal/find/ -> { success, deliveries: [...] }. The basal the pod
+// gave per window, what the automation added or withheld included: `at`
+// dates the window in epoch ms, `units` is what it delivered in IE. The API
+// stores no window without insulin, so a suspension shows as missing windows.
+export interface BasalDelivery {
+  at: number;
+  units: number;
+}
+
+const basal = () =>
+  client.get<{ success: boolean; deliveries?: BasalDelivery[] }>({
+    url: "/insulin/basal/find/",
+  });
+
 // /pump/contact/find/ -> { success, contacts: [epoch ms, ...] }, the moments the
 // app reached the pod.
 const contacts = () =>
@@ -81,4 +95,4 @@ export function pumpType(entry: PumpHistoryEntry): string {
 
 // The runtime maths over these entries lives in `@/lib/pump`.
 
-export default { current, history, deliveries, contacts };
+export default { current, history, deliveries, basal, contacts };

@@ -928,6 +928,44 @@
     "type_signal_loss": "Signalverlust",
     "type_new_sensor": "Neuer Sensor",
     "type_sensor_stopped": "Sensor gestoppt",
+    "type_bolus_failed": "Bolus fehlgeschlagen",
+    "type_bolus_unconfirmed": "Bolus nicht bestätigt",
+    "type_delivery_suspended": "Abgabe pausiert",
+    "type_delivery_resumed": "Abgabe fortgesetzt",
+    "type_basal_profile_sent": "Basalprofil an den Pod gesendet",
+    "type_bolus_stopped": "Bolus gestoppt",
+    "type_pod_deactivated": "Pod deaktiviert",
+    "type_pod_forgotten": "Unerreichbarer Pod entfernt",
+    "type_pod_alerts_silenced": "Pod-Hinweise stummgeschaltet",
+    "type_temp_basal_set": "Temporäre Basalrate gestartet",
+    "type_temp_basal_cancelled": "Temporäre Basalrate beendet",
+    "type_pump_command_failed": "Pumpenbefehl fehlgeschlagen",
+    "type_pump_command_unconfirmed": "Pumpenbefehl nicht bestätigt",
+    "type_pod_expired": "Pod abgelaufen",
+    "type_pod_expiry_soon": "Pod läuft bald ab",
+    "type_pod_reservoir_low": "Pod-Reservoir fast leer",
+    "type_pod_alarm": "Pod-Alarm: Abgabe gestoppt",
+    "type_pod_delivery_stopped": "Pod gibt nichts mehr ab",
+    "type_pod_unreachable": "Pod nicht erreichbar",
+    "type_loop_stopped": "Automatik hat sich selbst gestoppt",
+    "type_loop_mode": "Automatik umgeschaltet",
+    "type_loop_blocked": "Automatik ließ sich nicht einschalten",
+    "type_forecast_low": "Vorwarnung: Unterzucker erwartet",
+    "type_forecast_high": "Vorwarnung: Überzucker erwartet",
+    "type_meal_bolus_missing": "Mahlzeit ohne Bolus",
+    "type_sensor_stuck": "Sensorwert eingefroren",
+    "type_band_battery_low": "Fitbit-Akku schwach",
+    "type_sensor_expiry_soon": "Sensor läuft bald ab",
+    "type_sensor_state": "Sensorstatus geändert",
+    "type_split_bolus_stopped": "Verzögerter Bolus abgebrochen",
+    "type_split_bolus_cancelled": "Verzögerter Bolus storniert",
+    "type_notification_action_expired": "Benachrichtigungs-Button zu spät gedrückt",
+    "type_notification_action_failed": "Aktion aus der Benachrichtigung fehlgeschlagen",
+    "type_silent_mode": "Stummmodus geändert",
+    "type_pre_bolus_offered": "Vorab-Bolus angeboten",
+    "type_pre_bolus_unmatched": "Vorab-Bolus ohne Mahlzeit",
+    "type_eat_now": "Jetzt essen",
+    "type_eat_wait": "Mit dem Essen warten",
     "range_all": "Alle",
     "count_one": "{{count}} Ereignis",
     "count_other": "{{count}} Ereignisse",
@@ -941,7 +979,56 @@
     "period_all": "Alle Tage",
     "since_sensor": "Seit dem letzten Sensorwechsel",
     "remaining": "verbleibend",
-    "events": "Ereignisse"
+    "events": "Ereignisse",
+    "category_pump": "Pumpe",
+    "filter_pump": "Pumpe",
+    "detail_units": "{{units}} E",
+    "detail_minutes": "{{minutes}} min",
+    "detail_rate": "{{rate}} E/h für {{minutes}} min",
+    "detail_meal": "{{carbs}} g, vorgeschlagen {{units}} E",
+    "detail_percent": "{{percent}} %",
+    "detail_state": "Status {{code}}",
+    "reason": {
+      "pod_alarm": {
+        "occlusion": "Verstopfung",
+        "empty_reservoir": "Reservoir leer",
+        "expired": "Pod abgelaufen",
+        "infusion_error": "Abgabe weicht ab",
+        "escalated_alert": "Unbestätigter Hinweis",
+        "communication": "Funkverbindung verloren",
+        "internal_fault": "Interner Fehler"
+      },
+      "loop_stopped": {
+        "pod_unreachable": "Pod nicht erreichbar",
+        "pod_not_delivering": "Pod gibt nichts ab",
+        "limits_invalid": "Grenzen passen nicht zusammen"
+      },
+      "loop_blocked": {
+        "no_pod": "Kein aktiver Pod",
+        "no_schedule": "Pod-Zeitplan unbekannt",
+        "limits": "Grenzen passen nicht zusammen"
+      },
+      "loop_mode": {
+        "off": "Aus",
+        "engaged": "Aktiv"
+      },
+      "split_bolus_stopped": {
+        "lapsed": "Teil nicht rechtzeitig abgegeben",
+        "failed": "Teil nicht abgegeben",
+        "low": "Unterzucker erwartet",
+        "meal_gone": "Mahlzeit gelöscht",
+        "unknown": "Unklar, ob ein Teil abgegeben wurde"
+      },
+      "silent_mode": {
+        "off": "Aus",
+        "tones": "Nur Töne",
+        "all": "Alles stumm"
+      },
+      "eat_now": {
+        "early": "Früher als geplant",
+        "on_time": "Wartezeit um"
+      }
+    }
   },
   "demo": {
     "label": "Demo"

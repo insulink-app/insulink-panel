@@ -11,7 +11,7 @@ import { apiErrorCode } from "@/api/api-error";
 import userService from "@/api/services/user-service";
 import { rewrapDataKey } from "@/lib/data-key";
 import { useRouter } from "@/routes/hooks";
-import { useUserActions, useUserInformation } from "@/store/user-store";
+import { endSession, useUserActions, useUserInformation } from "@/store/user-store";
 
 /** The api's minimum for a new password (`User.MINIMUM_PASSWORD_LENGTH`). */
 const MINIMUM_PASSWORD_LENGTH = 10;
@@ -165,7 +165,6 @@ function PasswordSection() {
  */
 function DeleteSection() {
   const { t } = useTranslation();
-  const { clearUserToken, clearUserInformation } = useUserActions();
   const { replace } = useRouter();
   const [password, setPassword] = useState("");
 
@@ -176,8 +175,7 @@ function DeleteSection() {
         toast.error(t("account.delete_failed"));
         return;
       }
-      clearUserToken();
-      clearUserInformation();
+      endSession();
       replace("/login/");
     },
     onError: () => toast.error(t("account.delete_failed")),

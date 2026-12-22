@@ -1,6 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { IconContext } from "@phosphor-icons/react";
 import { Helmet } from "react-helmet";
+import { queryClient } from "@/api/query-client";
 import { Toaster } from "@/components/ui/sonner";
 import { MotionLazy } from "./components/animate/motion-lazy";
 import { RouteLoading } from "./components/loading";
@@ -16,11 +17,6 @@ if (import.meta.env.DEV) {
     });
   });
 }
-
-// Module scope, not inline in the JSX: a client built during render is a new
-// client on every re-render, which throws away the cache and restarts every
-// poll timer.
-const queryClient = new QueryClient();
 
 function App({ children }: { children: React.ReactNode }) {
   return (

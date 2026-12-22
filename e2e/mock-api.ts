@@ -2,6 +2,7 @@ import { expect, type Page, type Route } from "@playwright/test";
 
 export const STALE_TOKEN = "stale-token";
 export const FRESH_TOKEN = "fresh-token";
+export const REFRESH_TOKEN = "refresh-token";
 
 /**
  * Answers a data request for a bearer token. Return a status code to
@@ -54,7 +55,7 @@ function tokenResponse(authenticationToken: string) {
     success: true,
     name: "Tester",
     authentication_token: authenticationToken,
-    refresh_token: "refresh-token",
+    refresh_token: REFRESH_TOKEN,
   };
 }
 

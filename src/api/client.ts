@@ -1,10 +1,10 @@
-import userStore from "@/store/user-store";
+import userStore, { endSession } from "@/store/user-store";
 import axios, {
   type AxiosError,
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
-import userService from "./services/user-service.ts";
+import userService, { UserApi } from "./services/user-service.ts";
 
 export interface AuthenticationRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
@@ -41,10 +41,19 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
+/**
+ * The refresh call authenticates with the refresh token in its body alone. It
+ * carries no bearer token and is exempt from the 417 handling, so a refresh
+ * the api turns down fails and ends the session instead of waiting on itself.
+ */
+function isRefreshRequest(request: AxiosRequestConfig) {
+  return request.url === UserApi.Refresh;
+}
+
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = userStore.getState().token?.authentication_token;
-    if (token) {
+    if (token && !isRefreshRequest(config)) {
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       delete config.headers.Authorization;
@@ -54,6 +63,10 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+/**
+ * Unwraps `response.data`. Insulink status codes: 417 means the access token
+ * expired, so refresh and retry; 403 means the session is gone, so end it here.
+ */
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
     return response.data;
@@ -61,12 +74,11 @@ axiosInstance.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as AuthenticationRequestConfig;
     const status = error?.response?.status;
-    // Insulink: 417 -> access token expired, refresh; 403 -> session gone, logout.
-    if (status === 417 && !originalRequest._retry) {
+    if (status === 417 && !originalRequest._retry && !isRefreshRequest(originalRequest)) {
       return refresh(originalRequest, error);
     }
     if (status === 403) {
-      userStore.getState().actions.clearUserToken();
+      endSession();
     }
     return Promise.reject(error);
   },
@@ -85,7 +97,7 @@ async function refresh(
     return retryRequestWithToken(originalRequest, currentToken);
   }
   if (!refresh_token) {
-    userStore.getState().actions.clearUserToken();
+    endSession();
     return Promise.reject(error);
   }
   if (isRefreshing) {
@@ -95,7 +107,7 @@ async function refresh(
     const authentication_token = await performRefresh(refresh_token);
     return retryRequestWithToken(originalRequest, authentication_token!);
   } catch (err) {
-    userStore.getState().actions.clearUserToken();
+    endSession();
     return Promise.reject(err);
   }
 }

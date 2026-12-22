@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { queryClient } from "@/api/query-client";
 import userService, { type LoginRequest } from "@/api/services/user-service";
 import { cookieStorage } from "@/store/cookie-store.ts";
 import { toast } from "sonner";
@@ -97,12 +98,7 @@ export const useUserActions = () => {
         authActions.setAuthenticationToken(token.authentication_token);
         refreshActions.setRefreshToken(token.refresh_token);
       },
-      clearUserToken: () => {
-        authActions.clearAuthenticationToken();
-        refreshActions.clearRefreshToken();
-      },
       setUserInformation: authActions.setInformation,
-      clearUserInformation: authActions.clearInformation,
     }),
     [authActions, refreshActions],
   );
@@ -129,15 +125,32 @@ const userStore = {
           auth.actions.setAuthenticationToken(token.authentication_token);
           refresh.actions.setRefreshToken(token.refresh_token);
         },
-        clearUserToken: () => {
-          auth.actions.clearAuthenticationToken();
-          refresh.actions.clearRefreshToken();
-        },
         setUserInformation: auth.actions.setInformation,
       },
     };
   },
 };
+
+/**
+ * Ends the session on this device: both tokens, the user information and every
+ * cached API response go, so nothing of the account outlives it. The one place
+ * a session ends, shared by sign out, account deletion and the api client.
+ *
+ * Does nothing without a session. Pages still mounted when the cache empties
+ * ask for their data again, without a token, and the 403 that answers them
+ * lands back here: emptying the cache once more would make them ask again.
+ */
+export function endSession() {
+  const { authentication_token, refresh_token } = userStore.getState().token;
+  if (!authentication_token && !refresh_token) {
+    return;
+  }
+  const authActions = useAuthStore.getState().actions;
+  authActions.clearAuthenticationToken();
+  authActions.clearInformation();
+  useRefreshStore.getState().actions.clearRefreshToken();
+  queryClient.clear();
+}
 
 export const useLogin = () => {
   const { t } = useTranslation();
@@ -165,23 +178,21 @@ export const useLogin = () => {
   };
 };
 
+/**
+ * Signs out. Closing the session on the server is best effort: the session on
+ * this device ends whatever that request does, so a failed request can never
+ * leave the user signed in.
+ */
 export const useLogout = () => {
-  const { clearUserToken, clearUserInformation } = useUserActions();
   const { replace } = useRouter();
 
-  const logoutMutation = useMutation({
-    mutationFn: userService.logout,
-  });
-
   return async () => {
-    await logoutMutation.mutateAsync();
     try {
-      clearUserToken();
-      clearUserInformation();
-      replace("/login/");
+      await userService.logout();
     } catch (error) {
-      console.log(error);
+      console.warn(error);
     } finally {
+      endSession();
       replace("/login/");
     }
   };

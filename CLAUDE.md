@@ -31,7 +31,7 @@ npm run build   # tsc -b && vite build
 npm run test:e2e  # Playwright smoke tests (e2e/), API mocked via page.route
 ```
 
-Demo: `pnpm run demo` serves it at `localhost:5173/insulink-panel/`; `npm run build:demo` builds with `.env.demo` (`VITE_DEMO=true`, base
+Demo: `npm run demo` serves it at `localhost:5173/insulink-panel/`; `npm run build:demo` builds with `.env.demo` (`VITE_DEMO=true`, base
 `/insulink-panel/`). `src/demo/demo-adapter.ts` replaces the axios adapter with a
 generated in-memory account, and `main.tsx` signs straight into it. The `Demo`
 workflow publishes it to GitHub Pages (`insulink-app.github.io/insulink-panel/`) on every
@@ -53,7 +53,8 @@ the API base. **CORS:** the panel origin must be in the backend `config.ini`
 - `src/api/client.ts` — Axios wrapper. Response interceptor unwraps
   `response.data`. Auth: injects `Authorization: Bearer`; on **417** refreshes
   the token (single-flight queue) and retries; on **403** clears the session.
-  These status codes are Insulink-specific — don't change them to 401.
+  These status codes are Insulink-specific — don't change them to 401. The
+  refresh request itself is exempt from both the bearer and the 417 handling.
 - `src/api/services/*.ts` — one file per domain area: typed request/response +
   thin `client.get/post` calls. Read endpoints are the `find/history/current`
   ones; the panel only writes settings, account (name/password, deletion)
@@ -71,7 +72,10 @@ the API base. **CORS:** the panel origin must be in the backend `config.ini`
 - `src/store/user-store.ts` — auth token (cookie `user`) + refresh token
   (cookie `user-refresh`) + user `information` (just `name`). `useLogin` /
   `useLogout` / `useUserToken` / `useUserActions`. A non-hook `userStore.getState()`
-  lets `client.ts` read/write tokens outside React.
+  lets `client.ts` read/write tokens outside React. `endSession()` is the one
+  place a session ends (sign out, 403, failed refresh, account deletion): it
+  clears both tokens, the user information and the query cache
+  (`src/api/query-client.ts`). Don't clear tokens anywhere else.
 - `src/routes/sections/panel/panel.tsx` — panel routes. Pages are lazy-loaded
   by path string via `Component("/pages/panel/<x>")` (see `sections/panel/component.tsx`,
   which globs `/src/pages/**/*.tsx`). Index redirects to `/overview/`.

@@ -2,15 +2,16 @@ import type { EventEntry } from "@/api/services/event-service";
 
 // The event categories the analysis log groups its types into, mirroring the
 // app's event_log_view: glucose lows, glucose highs, signal loss, and sensor
-// swap/stop. `order` is the stack/legend order (severity-ish, high visibility
-// first).
-export type EventCategory = "low" | "high" | "signal" | "sensor" | "other";
+// swap/stop/status, and the pump: insulin, the pod and the automation. `order`
+// is the stack/legend order (severity-ish, high visibility first).
+export type EventCategory = "low" | "high" | "signal" | "sensor" | "pump" | "other";
 
 export const EVENT_CATEGORIES: EventCategory[] = [
   "low",
   "high",
   "signal",
   "sensor",
+  "pump",
 ];
 
 interface CategoryMeta {
@@ -24,6 +25,7 @@ export const CATEGORY_META: Record<EventCategory, CategoryMeta> = {
   high: { cssVar: "--glucose-high" },
   signal: { cssVar: "--brand" },
   sensor: { cssVar: "--text-muted" },
+  pump: { cssVar: "--teal" },
   other: { cssVar: "--muted-foreground" },
 };
 
@@ -41,11 +43,31 @@ export function categoryOf(type: string): EventCategory {
       return "signal";
     case "new_sensor":
     case "sensor_stopped":
+    case "sensor_stuck":
+    case "sensor_expiry_soon":
+    case "sensor_state":
       return "sensor";
     default:
-      return "other";
+      return PUMP_PREFIXES.some((prefix) => type.startsWith(prefix)) ? "pump" : "other";
   }
 }
+
+// Every insulin, pod and automation event the app logs starts with one of
+// these.
+const PUMP_PREFIXES = [
+  "bolus_",
+  "delivery_",
+  "basal_",
+  "temp_basal_",
+  "pod_",
+  "pump_",
+  "loop_",
+  "split_bolus_",
+  "meal_bolus_",
+  "notification_action_",
+  "pre_bolus_",
+  "eat_",
+];
 
 // The mg/dL value a glucose event carries in its `data` string, or null when
 // the payload is empty (non-glucose events) or unparseable — the inverse of the
@@ -77,6 +99,7 @@ export interface DailyEventCounts {
   high: number;
   signal: number;
   sensor: number;
+  pump: number;
 }
 
 // Per-day counts split by category, ascending, only for days that have events —
@@ -87,7 +110,7 @@ export function dailyEventCounts(entries: EventEntry[]): DailyEventCounts[] {
     const date = new Date(entry.time);
     const day = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const bucket =
-      byDay.get(day) ?? { day, low: 0, high: 0, signal: 0, sensor: 0 };
+      byDay.get(day) ?? { day, low: 0, high: 0, signal: 0, sensor: 0, pump: 0 };
     const category = categoryOf(entry.type);
     if (category !== "other") {
       bucket[category]++;

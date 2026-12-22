@@ -929,6 +929,44 @@
     "type_signal_loss": "Signal loss",
     "type_new_sensor": "New sensor",
     "type_sensor_stopped": "Sensor stopped",
+    "type_bolus_failed": "Bolus failed",
+    "type_bolus_unconfirmed": "Bolus not confirmed",
+    "type_delivery_suspended": "Delivery suspended",
+    "type_delivery_resumed": "Delivery resumed",
+    "type_basal_profile_sent": "Basal profile sent to the pod",
+    "type_bolus_stopped": "Bolus stopped",
+    "type_pod_deactivated": "Pod deactivated",
+    "type_pod_forgotten": "Unreachable pod removed",
+    "type_pod_alerts_silenced": "Pod alerts silenced",
+    "type_temp_basal_set": "Temporary basal started",
+    "type_temp_basal_cancelled": "Temporary basal ended",
+    "type_pump_command_failed": "Pump command failed",
+    "type_pump_command_unconfirmed": "Pump command not confirmed",
+    "type_pod_expired": "Pod expired",
+    "type_pod_expiry_soon": "Pod expires soon",
+    "type_pod_reservoir_low": "Pod reservoir low",
+    "type_pod_alarm": "Pod alarm: delivery stopped",
+    "type_pod_delivery_stopped": "Pod stopped delivering",
+    "type_pod_unreachable": "Pod out of reach",
+    "type_loop_stopped": "Automation stopped itself",
+    "type_loop_mode": "Automation switched",
+    "type_loop_blocked": "Automation could not be switched on",
+    "type_forecast_low": "Pre-warning: low ahead",
+    "type_forecast_high": "Pre-warning: high ahead",
+    "type_meal_bolus_missing": "Meal without bolus",
+    "type_sensor_stuck": "Sensor value frozen",
+    "type_band_battery_low": "Fitbit battery low",
+    "type_sensor_expiry_soon": "Sensor expires soon",
+    "type_sensor_state": "Sensor status changed",
+    "type_split_bolus_stopped": "Delayed bolus stopped",
+    "type_split_bolus_cancelled": "Delayed bolus cancelled",
+    "type_notification_action_expired": "Notification button tapped too late",
+    "type_notification_action_failed": "Notification action failed",
+    "type_silent_mode": "Silent mode changed",
+    "type_pre_bolus_offered": "Pre-bolus offered",
+    "type_pre_bolus_unmatched": "Pre-bolus without a meal",
+    "type_eat_now": "Eat now",
+    "type_eat_wait": "Wait before eating",
     "range_all": "All",
     "count_one": "{{count}} event",
     "count_other": "{{count}} events",
@@ -942,7 +980,56 @@
     "period_all": "All days",
     "since_sensor": "Since the last sensor change",
     "remaining": "remaining",
-    "events": "Events"
+    "events": "Events",
+    "category_pump": "Pump",
+    "filter_pump": "Pump",
+    "detail_units": "{{units}} U",
+    "detail_minutes": "{{minutes}} min",
+    "detail_rate": "{{rate}} U/h for {{minutes}} min",
+    "detail_meal": "{{carbs}} g, suggested {{units}} U",
+    "detail_percent": "{{percent}} %",
+    "detail_state": "Status {{code}}",
+    "reason": {
+      "pod_alarm": {
+        "occlusion": "Blockage",
+        "empty_reservoir": "Reservoir empty",
+        "expired": "Pod expired",
+        "infusion_error": "Delivery discrepancy",
+        "escalated_alert": "Unacknowledged alert",
+        "communication": "Radio link lost",
+        "internal_fault": "Internal fault"
+      },
+      "loop_stopped": {
+        "pod_unreachable": "Pod out of reach",
+        "pod_not_delivering": "Pod not delivering",
+        "limits_invalid": "Limits do not fit together"
+      },
+      "loop_blocked": {
+        "no_pod": "No active pod",
+        "no_schedule": "Pod schedule unknown",
+        "limits": "Limits do not fit together"
+      },
+      "loop_mode": {
+        "off": "Off",
+        "engaged": "Active"
+      },
+      "split_bolus_stopped": {
+        "lapsed": "Part not delivered in time",
+        "failed": "Part not delivered",
+        "low": "Low glucose ahead",
+        "meal_gone": "Meal deleted",
+        "unknown": "Unclear whether a part was delivered"
+      },
+      "silent_mode": {
+        "off": "Off",
+        "tones": "Tones only",
+        "all": "Everything muted"
+      },
+      "eat_now": {
+        "early": "Earlier than planned",
+        "on_time": "Wait over"
+      }
+    }
   },
   "demo": {
     "label": "Demo"

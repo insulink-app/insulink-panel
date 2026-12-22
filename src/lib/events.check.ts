@@ -23,6 +23,9 @@ assert.equal(categoryOf("something_new"), "other");
 assert.equal(eventValue({ type: "glucose_low", data: "62", time: 0 }), 62);
 assert.equal(eventValue({ type: "new_sensor", data: "", time: 0 }), null);
 assert.equal(eventValue({ type: "glucose_low", data: "x", time: 0 }), null);
+assert.equal(categoryOf("bolus_failed"), "pump");
+assert.equal(categoryOf("loop_stopped"), "pump");
+assert.equal(categoryOf("sensor_state"), "sensor");
 
 const sample: EventEntry[] = [
   { type: "glucose_low", data: "60", time: new Date(2026, 0, 1, 8).getTime() },

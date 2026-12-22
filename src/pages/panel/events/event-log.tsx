@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, RefreshCw, WifiOff, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, RefreshCw, Syringe, WifiOff, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Segmented } from "@/components/segmented";
 import { TimelineList } from "@/components/timeline-list";
 import { RangeStrip } from "@/components/range-history";
 import { formatNumber } from "@/lib/format";
 import { CATEGORY_META, categoryOf, eventValue, type EventCategory } from "@/lib/events";
+import { eventDetail, GLUCOSE_VALUE_TYPES } from "@/lib/event-detail";
 import { toDisplay, unitLabel } from "@/lib/glucose";
 import type { EventEntry } from "@/api/services/event-service";
 import { JumpToDate } from "@/components/scroll-pane";
@@ -16,10 +17,11 @@ const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   high: ArrowUp,
   signal: WifiOff,
   sensor: RefreshCw,
+  pump: Syringe,
   other: RefreshCw,
 };
 
-type Filter = "all" | "low" | "high" | "signal" | "sensor";
+type Filter = "all" | "low" | "high" | "signal" | "sensor" | "pump";
 
 // The strip's span for a glucose event, in mg/dL.
 const STRIP_DOMAIN: [number, number] = [40, 260];
@@ -46,6 +48,7 @@ export function EventLog({
     high: t("events.category_high"),
     signal: t("events.filter_signal"),
     sensor: t("events.filter_sensor"),
+    pump: t("events.filter_pump"),
   };
 
   return (
@@ -74,14 +77,20 @@ export function EventLog({
             const Icon = CATEGORY_ICON[category];
             const color = `var(${CATEGORY_META[category].cssVar})`;
             const value = eventValue(entry);
-            const isGlucose = category === "low" || category === "high";
+            const isGlucose = category === "low" || category === "high" || GLUCOSE_VALUE_TYPES.has(entry.type);
+            const detail = isGlucose ? null : eventDetail(entry, (units) => formatNumber(units, 2));
             return {
               key: `${entry.time}-${entry.type}`,
               time: entry.time,
               color,
               icon: <Icon strokeWidth={2.6} />,
               title: t("events.type_" + entry.type, t("events.category_" + category)),
-              detail: isGlucose && value != null ? `${toDisplay(value, unit)} ${unitLabel(unit)}` : entry.data || undefined,
+              detail:
+                detail != null
+                  ? t(detail.key, detail.params)
+                  : isGlucose && value != null
+                    ? `${toDisplay(value, unit)} ${unitLabel(unit)}`
+                    : undefined,
               aside:
                 isGlucose && value != null ? (
                   <span className="hidden w-[120px] sm:block">

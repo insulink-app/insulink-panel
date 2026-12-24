@@ -11,6 +11,7 @@ import sensorService from "@/api/services/sensor-service";
 import eventService from "@/api/services/event-service";
 import pumpService from "@/api/services/pump-service";
 import inventoryService from "@/api/services/inventory-service";
+import medicationService from "@/api/services/medication-service";
 import settingsService from "@/api/services/settings-service";
 import aiService from "@/api/services/ai-service";
 
@@ -112,6 +113,14 @@ export const EXPORT_DATASETS = {
   ),
   inventory: dataset(() =>
     inventoryService.items().then((res) => res.items ?? []),
+  ),
+  // The plan is a catalogue; only the intake log follows the range.
+  medications: dataset(() =>
+    medicationService.find().then((res) => res.medications ?? []),
+  ),
+  medication_intakes: dataset(
+    () => medicationService.find().then((res) => res.intakes ?? []),
+    (row) => row.at,
   ),
   // The settings are one object, so they export as a single row.
   settings: dataset(() =>

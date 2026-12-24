@@ -871,6 +871,8 @@
     "data_pump_contacts": "Pod-Kontakte",
     "data_hba1c": "HbA1c",
     "data_inventory": "Vorrat",
+    "data_medications": "Medikamente",
+    "data_medication_intakes": "Medikamenten-Einnahmen",
     "data_settings": "Einstellungen",
     "data_settings_history": "Einstellungsänderungen",
     "data_ai_decisions": "KI-Entscheidungen",

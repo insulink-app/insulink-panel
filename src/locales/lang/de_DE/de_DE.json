@@ -969,6 +969,8 @@
     "type_pre_bolus_unmatched": "Vorab-Bolus ohne Mahlzeit",
     "type_eat_now": "Jetzt essen",
     "type_eat_wait": "Mit dem Essen warten",
+    "type_eat_wait_skipped": "Kein Warten vor dem Essen",
+    "type_eat_wait_ended": "Warten vor dem Essen beendet",
     "range_all": "Alle",
     "count_one": "{{count}} Ereignis",
     "count_other": "{{count}} Ereignisse",
@@ -1030,6 +1032,23 @@
       "eat_now": {
         "early": "Früher als geplant",
         "on_time": "Wartezeit um"
+      },
+      "eat_wait_skipped": {
+        "small_meal": "Kleine Mahlzeit unter 20 g",
+        "no_dose": "Kein Insulin abgegeben",
+        "pre_bolus": "Der Vorab-Bolus hatte schon Vorsprung",
+        "split": "Ein verzögerter Bolus hält Insulin zurück",
+        "notification": "Bolus aus der Benachrichtigung",
+        "no_reading": "Kein verwertbarer Glukosewert",
+        "below_floor": "Glukose zu nah an der unteren Grenze",
+        "falling": "Glukose fällt zu schnell",
+        "slow_meal": "Große oder fettige Mahlzeit",
+        "too_short": "Die Wartezeit wäre unter 5 min"
+      },
+      "eat_wait_ended": {
+        "eating": "Essen begonnen nach {{minutes}} min",
+        "unanswered": "Nicht angegeben, wann gegessen wurde",
+        "replaced": "Von der nächsten Mahlzeit abgelöst"
       }
     }
   },
